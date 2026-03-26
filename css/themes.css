@@ -1,0 +1,144 @@
+/* ═══════════════════════════════════════════════
+   ZENTHRA — THEME SYSTEM  v5.1
+   Fonts: Space Grotesk (display) + JetBrains Mono
+   cyber | dracula | light
+═══════════════════════════════════════════════ */
+
+/* ── NEW FONTS ── */
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap');
+
+/* Font variables — referenced in main.css overrides below */
+:root {
+  --font-display: 'Space Grotesk', 'Syne', sans-serif;
+  --font-mono:    'JetBrains Mono', 'IBM Plex Mono', monospace;
+}
+
+/* Apply new fonts globally without touching any layout */
+body                { font-family: var(--font-mono) !important; }
+h1,h2,h3,h4,
+.font-display,
+.logo-text,
+.panel-title,
+.auth-form-title,
+.auth-brand h2      { font-family: var(--font-display) !important; }
+.btn-primary,
+.btn-secondary,
+.btn-ghost,
+input,textarea      { font-family: var(--font-mono) !important; }
+
+/* ════════════════════════════════════════
+   CYBER — Enhanced neon-on-deep-navy
+   All existing variable names preserved
+════════════════════════════════════════ */
+[data-theme="cyber"] {
+  /* Depths — slightly deeper than v5 */
+  --bg: #04060e;
+  --s1: #090d1a;
+  --s2: #0f1525;
+  --s3: #16203a;
+
+  /* Borders */
+  --bd:  rgba(0,212,255,0.07);
+  --bd2: rgba(0,212,255,0.16);
+
+  /* Text */
+  --tx:  #e4ecff;
+  --tx2: #8fa5cc;
+  --mu:  #4e6080;
+
+  /* Accent — electric cyan + violet */
+  --ac:     #00d4ff;
+  --ac2:    #7c3aed;
+  --ac-rgb: 0,212,255;
+
+  /* Status */
+  --cr:  #ff3f5a;
+  --hi:  #ff8c22;
+  --me:  #f5c518;
+  --lo:  #00e5a0;
+  --info:#60a5fa;
+
+  /* Surfaces */
+  --card-bg:  var(--s1);
+  --input-bg: var(--s2);
+  --scrollbar:#16203a;
+
+  /* Effects */
+  --grid-color: rgba(0,212,255,0.028);
+  --shadow:     0 4px 28px rgba(0,0,0,0.55);
+  --glow-ac:    0 0 18px rgba(0,212,255,0.18);
+  --glow-cr:    0 0 14px rgba(255,63,90,0.22);
+}
+
+/* Cyber: scan-line overlay for depth */
+[data-theme="cyber"] body::after {
+  content: '';
+  position: fixed; inset: 0; pointer-events: none; z-index: 1;
+  background: repeating-linear-gradient(
+    0deg, transparent, transparent 3px,
+    rgba(0,212,255,0.006) 3px, rgba(0,212,255,0.006) 4px
+  );
+}
+
+/* Cyber: glowing gradient logo text */
+[data-theme="cyber"] .logo-text {
+  background: linear-gradient(115deg, #00d4ff 0%, #7c3aed 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Cyber: accent glow on primary button */
+[data-theme="cyber"] .btn-primary {
+  box-shadow: 0 0 20px rgba(0,212,255,0.22), 0 2px 8px rgba(0,0,0,0.4);
+}
+
+/* Cyber: header bottom border glow */
+[data-theme="cyber"] .site-header {
+  border-bottom: 1px solid rgba(0,212,255,0.1);
+  box-shadow: 0 1px 0 rgba(0,212,255,0.05), 0 4px 20px rgba(0,0,0,0.3);
+}
+
+/* Cyber: stat cards accent top bar */
+[data-theme="cyber"] .stat-card::before {
+  background: linear-gradient(90deg, var(--ac), var(--ac2));
+}
+
+/* ════════════════════════════════════════
+   DRACULA — Purple dark (unchanged vars)
+════════════════════════════════════════ */
+[data-theme="dracula"] {
+  --bg:#1e1e2e; --s1:#252535; --s2:#2d2d45; --s3:#363650;
+  --bd:rgba(255,255,255,0.08); --bd2:rgba(255,255,255,0.16);
+  --tx:#f8f8f2; --tx2:#b0b8d0; --mu:#6272a4;
+  --ac:#bd93f9; --ac2:#ff79c6; --ac-rgb:189,147,249;
+  --cr:#ff5555; --hi:#ffb86c; --me:#f1fa8c; --lo:#50fa7b; --info:#8be9fd;
+  --card-bg:var(--s1); --input-bg:var(--s2); --scrollbar:#363650;
+  --grid-color:rgba(189,147,249,0.03); --shadow:0 4px 24px rgba(0,0,0,0.35);
+  --glow-ac:none; --glow-cr:none;
+}
+
+[data-theme="dracula"] .logo-text {
+  background: linear-gradient(115deg, #bd93f9, #ff79c6);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ════════════════════════════════════════
+   LIGHT — Clean white (unchanged vars)
+════════════════════════════════════════ */
+[data-theme="light"] {
+  --bg:#f0f2f8; --s1:#ffffff; --s2:#eef0f7; --s3:#e2e6ef;
+  --bd:rgba(0,0,0,0.08); --bd2:rgba(0,0,0,0.15);
+  --tx:#1a2035; --tx2:#3d4a65; --mu:#7a8aaa;
+  --ac:#0066cc; --ac2:#6d28d9; --ac-rgb:0,102,204;
+  --cr:#dc2626; --hi:#d97706; --me:#b45309; --lo:#059669; --info:#2563eb;
+  --card-bg:#ffffff; --input-bg:#eef0f7; --scrollbar:#dde2ee;
+  --grid-color:rgba(0,102,204,0.04); --shadow:0 2px 16px rgba(0,0,0,0.08);
+  --glow-ac:none; --glow-cr:none;
+}
+
+[data-theme="light"] .logo-text {
+  background: linear-gradient(115deg, #0066cc, #6d28d9);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}

@@ -1,0 +1,223 @@
+{
+  "report_metadata": {
+    "report_id": "SCAN-2024-0323-001",
+    "generated_at": "2024-03-23T08:42:11Z",
+    "scanner": "Zenthra Scanner v1.0",
+    "scan_type": "full_authenticated",
+    "target_environment": "production",
+    "total_hosts_scanned": 34,
+    "organization": "Agilisium",
+    "analyst": "security-bot@acmecorp.com"
+  },
+  "asset_inventory": [
+    { "host": "payments-api-prod",  "ip": "10.0.1.12",    "type": "api_server",    "exposure": "internet",  "criticality": "critical", "tags": ["payments","pci-dss","customer-data"] },
+    { "host": "auth-service-prod",  "ip": "10.0.1.8",     "type": "api_server",    "exposure": "internal",  "criticality": "critical", "tags": ["auth","jwt","identity"] },
+    { "host": "data-pipeline-prod", "ip": "10.0.2.5",     "type": "worker",        "exposure": "internal",  "criticality": "high",     "tags": ["etl","s3","log4j"] },
+    { "host": "k8s-cluster-prod",   "ip": "10.0.0.1",     "type": "k8s_master",    "exposure": "internal",  "criticality": "critical", "tags": ["kubernetes","orchestration"] },
+    { "host": "media-service-prod", "ip": "10.0.1.21",    "type": "api_server",    "exposure": "internet",  "criticality": "high",     "tags": ["uploads","images","cdn"] },
+    { "host": "reporting-api-int",  "ip": "10.0.3.7",     "type": "api_server",    "exposure": "internal",  "criticality": "medium",   "tags": ["reporting","pdf-export"] },
+    { "host": "worker-nodes-prod",  "ip": "10.0.2.0/24",  "type": "k8s_worker",    "exposure": "internal",  "criticality": "high",     "tags": ["kubernetes","workloads"] },
+    { "host": "admin-panel-int",    "ip": "10.0.4.2",     "type": "web_app",       "exposure": "internal",  "criticality": "medium",   "tags": ["admin","internal-only"] },
+    { "host": "postgres-primary",   "ip": "10.0.5.3",     "type": "database",      "exposure": "internal",  "criticality": "critical", "tags": ["postgresql","primary-db"] },
+    { "host": "redis-cache-prod",   "ip": "10.0.5.8",     "type": "cache",         "exposure": "internal",  "criticality": "medium",   "tags": ["redis","session-store"] },
+    { "host": "nginx-ingress",      "ip": "203.0.113.10", "type": "load_balancer", "exposure": "internet",  "criticality": "high",     "tags": ["ingress","tls-termination"] },
+    { "host": "ci-cd-runner",       "ip": "10.0.6.4",     "type": "ci_cd",         "exposure": "internal",  "criticality": "high",     "tags": ["github-actions","build","secrets"] }
+  ],
+  "vulnerabilities": [
+    {
+      "id": "CVE-2024-3094",
+      "title": "XZ Utils supply chain backdoor — unauthenticated RCE via SSH",
+      "cvss_score": 9.8, "severity": "critical",
+      "affected_hosts": ["payments-api-prod"],
+      "affected_packages": [{"name":"xz-utils","installed_version":"5.6.1","fixed_version":"5.4.6"}],
+      "exploit_available": true, "kev_listed": true, "epss_score": 0.942,
+      "attack_vector": "network", "auth_required": false,
+      "description": "XZ Utils 5.6.0-5.6.1 contain a malicious supply-chain backdoor allowing unauthenticated RCE via systemd-based SSH daemons. Payments API is public-facing running the vulnerable version."
+    },
+    {
+      "id": "CVE-2024-3400",
+      "title": "nginx ingress command injection — internet-facing RCE",
+      "cvss_score": 10.0, "severity": "critical",
+      "affected_hosts": ["nginx-ingress"],
+      "affected_packages": [{"name":"nginx","installed_version":"1.24.0","fixed_version":"1.25.4"}],
+      "exploit_available": true, "kev_listed": true, "epss_score": 0.889,
+      "attack_vector": "network", "auth_required": false,
+      "description": "Command injection in nginx config parsing allows unauthenticated RCE on the public ingress controller handling all inbound traffic."
+    },
+    {
+      "id": "CVE-2022-22965",
+      "title": "Spring4Shell — Spring Framework RCE via classLoader",
+      "cvss_score": 9.8, "severity": "critical",
+      "affected_hosts": ["payments-api-prod"],
+      "affected_packages": [{"name":"spring-core","installed_version":"5.3.17","fixed_version":"5.3.18"}],
+      "exploit_available": true, "kev_listed": true, "epss_score": 0.863,
+      "attack_vector": "network", "auth_required": false,
+      "description": "RCE in Spring Framework via classLoader manipulation through @RequestMapping with DataBinder. Payments API is a Spring Boot app exposed to the internet."
+    },
+    {
+      "id": "CVE-2021-44228",
+      "title": "Log4Shell — JNDI injection RCE in Apache Log4j2",
+      "cvss_score": 10.0, "severity": "critical",
+      "affected_hosts": ["data-pipeline-prod"],
+      "affected_packages": [{"name":"log4j-core","installed_version":"2.14.1","fixed_version":"2.17.1"}],
+      "exploit_available": true, "kev_listed": true, "epss_score": 0.976,
+      "attack_vector": "network", "auth_required": false,
+      "description": "Apache Log4j2 JNDI lookup allows crafted messages to trigger outbound LDAP/RMI requests, leading to RCE. Data pipeline logs externally-sourced user data through Log4j."
+    },
+    {
+      "id": "CVE-2024-2199",
+      "title": "Kubernetes RBAC misconfiguration — cluster-admin privilege escalation",
+      "cvss_score": 8.8, "severity": "critical",
+      "affected_hosts": ["k8s-cluster-prod"],
+      "affected_packages": [{"name":"kubernetes","installed_version":"1.27.2","fixed_version":"1.28.0"}],
+      "exploit_available": false, "kev_listed": false, "epss_score": 0.381,
+      "attack_vector": "network", "auth_required": true,
+      "description": "Default namespace service accounts have ClusterRoleBinding to cluster-admin. Any compromised pod can escalate to full cluster control."
+    },
+    {
+      "id": "CVE-2024-1337",
+      "title": "Auth service debug endpoint leaks JWT signing keys",
+      "cvss_score": 9.1, "severity": "critical",
+      "affected_hosts": ["auth-service-prod"],
+      "affected_packages": [{"name":"auth-service","installed_version":"2.3.1","fixed_version":"2.3.4"}],
+      "exploit_available": true, "kev_listed": false, "epss_score": 0.614,
+      "attack_vector": "network", "auth_required": false,
+      "description": "The /debug/tokens endpoint enabled in production exposes JWT signing key and all active session tokens in plaintext to any caller."
+    },
+    {
+      "id": "CVE-2024-0817",
+      "title": "SSRF in reporting API PDF export endpoint",
+      "cvss_score": 8.1, "severity": "high",
+      "affected_hosts": ["reporting-api-int"],
+      "affected_packages": [{"name":"reporting-service","installed_version":"1.4.2","fixed_version":"1.5.0"}],
+      "exploit_available": true, "kev_listed": false, "epss_score": 0.442,
+      "attack_vector": "network", "auth_required": true,
+      "description": "Unvalidated URL parameter in PDF export allows SSRF — attackers can reach cloud metadata endpoint 169.254.169.254 to steal IAM credentials."
+    },
+    {
+      "id": "CVE-2023-4863",
+      "title": "Heap buffer overflow in libwebp — image processing RCE",
+      "cvss_score": 8.8, "severity": "high",
+      "affected_hosts": ["media-service-prod"],
+      "affected_packages": [{"name":"libwebp","installed_version":"1.2.4","fixed_version":"1.3.2"}],
+      "exploit_available": true, "kev_listed": true, "epss_score": 0.713,
+      "attack_vector": "network", "auth_required": false,
+      "description": "Critical heap buffer overflow in libwebp affects media service which accepts unauthenticated WebP image uploads from the public internet."
+    },
+    {
+      "id": "CVE-2024-1086",
+      "title": "Linux kernel use-after-free — local privilege escalation via nf_tables",
+      "cvss_score": 7.8, "severity": "high",
+      "affected_hosts": ["worker-nodes-prod"],
+      "affected_packages": [{"name":"linux-image","installed_version":"6.1.0-17","fixed_version":"6.7.0"}],
+      "exploit_available": true, "kev_listed": false, "epss_score": 0.556,
+      "attack_vector": "local", "auth_required": true,
+      "description": "Use-after-free in netfilter nf_tables subsystem. Local users or escaped containers can gain root privileges on worker nodes."
+    },
+    {
+      "id": "CVE-2024-9999",
+      "title": "Secrets exposed in CI/CD environment variables and build logs",
+      "cvss_score": 8.0, "severity": "high",
+      "affected_hosts": ["ci-cd-runner"],
+      "affected_packages": [{"name":"github-actions-runner","installed_version":"2.311.0","fixed_version":"2.316.0"}],
+      "exploit_available": false, "kev_listed": false, "epss_score": 0.173,
+      "attack_vector": "network", "auth_required": true,
+      "description": "CI/CD runner exposes AWS_SECRET_ACCESS_KEY and DATABASE_URL in build log artifacts accessible to all repository contributors."
+    },
+    {
+      "id": "CVE-2023-6246",
+      "title": "glibc heap overflow — local privilege escalation via syslog",
+      "cvss_score": 7.4, "severity": "high",
+      "affected_hosts": ["postgres-primary","redis-cache-prod"],
+      "affected_packages": [{"name":"libc6","installed_version":"2.35","fixed_version":"2.37"}],
+      "exploit_available": true, "kev_listed": false, "epss_score": 0.328,
+      "attack_vector": "local", "auth_required": true,
+      "description": "Heap buffer overflow in __vsyslog_internal. Local attacker can escalate privileges on database and cache hosts."
+    },
+    {
+      "id": "CVE-2024-6789",
+      "title": "Redis unauthenticated command execution via CONFIG SET",
+      "cvss_score": 8.6, "severity": "high",
+      "affected_hosts": ["redis-cache-prod"],
+      "affected_packages": [{"name":"redis","installed_version":"7.0.8","fixed_version":"7.2.4"}],
+      "exploit_available": false, "kev_listed": false, "epss_score": 0.211,
+      "attack_vector": "network", "auth_required": false,
+      "description": "Redis instance accessible without authentication. CONFIG SET can write files to arbitrary locations. All session tokens stored in Redis are at risk."
+    },
+    {
+      "id": "CVE-2024-5678",
+      "title": "Insecure deserialisation in admin dashboard session handling",
+      "cvss_score": 6.5, "severity": "medium",
+      "affected_hosts": ["admin-panel-int"],
+      "affected_packages": [{"name":"admin-app","installed_version":"3.1.0","fixed_version":"3.2.1"}],
+      "exploit_available": false, "kev_listed": false, "epss_score": 0.112,
+      "attack_vector": "network", "auth_required": true,
+      "description": "Insecure Java deserialisation in admin dashboard. Requires admin authentication but allows RCE via crafted serialised objects."
+    },
+    {
+      "id": "CVE-2023-44487",
+      "title": "HTTP/2 Rapid Reset — distributed denial of service",
+      "cvss_score": 7.5, "severity": "medium",
+      "affected_hosts": ["nginx-ingress","payments-api-prod","media-service-prod"],
+      "affected_packages": [{"name":"nginx","installed_version":"1.24.0","fixed_version":"1.25.3"}],
+      "exploit_available": true, "kev_listed": true, "epss_score": 0.581,
+      "attack_vector": "network", "auth_required": false,
+      "description": "HTTP/2 Rapid Reset allows stream flooding causing DoS on all public-facing HTTP/2 endpoints."
+    },
+    {
+      "id": "CVE-2024-0229",
+      "title": "OpenSSL out-of-bounds write — TLS handshake crash",
+      "cvss_score": 6.5, "severity": "medium",
+      "affected_hosts": ["nginx-ingress"],
+      "affected_packages": [{"name":"openssl","installed_version":"3.0.10","fixed_version":"3.0.13"}],
+      "exploit_available": false, "kev_listed": false, "epss_score": 0.089,
+      "attack_vector": "network", "auth_required": false,
+      "description": "Out-of-bounds write in OpenSSL TLS handshake handling can crash the nginx-ingress process, causing service disruption."
+    },
+    {
+      "id": "CVE-2023-32697",
+      "title": "SQLite integer overflow in FTS3 extension",
+      "cvss_score": 7.8, "severity": "medium",
+      "affected_hosts": ["reporting-api-int","admin-panel-int"],
+      "affected_packages": [{"name":"sqlite3","installed_version":"3.39.4","fixed_version":"3.42.0"}],
+      "exploit_available": false, "kev_listed": false, "epss_score": 0.194,
+      "attack_vector": "network", "auth_required": false,
+      "description": "Integer overflow in SQLite FTS3 extension. Crafted SQL queries trigger heap corruption on reporting and admin hosts."
+    },
+    {
+      "id": "CVE-2024-2256",
+      "title": "PostgreSQL row security bypass — multi-tenant data leak",
+      "cvss_score": 5.4, "severity": "medium",
+      "affected_hosts": ["postgres-primary"],
+      "affected_packages": [{"name":"postgresql","installed_version":"15.3","fixed_version":"15.6"}],
+      "exploit_available": false, "kev_listed": false, "epss_score": 0.143,
+      "attack_vector": "network", "auth_required": true,
+      "description": "Row Security Policy bypass allows authenticated low-privilege users to read rows they should not have access to. Affects multi-tenant customer data tables."
+    },
+    {
+      "id": "CVE-2023-2253",
+      "title": "Harbor registry path traversal — container image manipulation",
+      "cvss_score": 5.0, "severity": "medium",
+      "affected_hosts": ["ci-cd-runner"],
+      "affected_packages": [{"name":"harbor","installed_version":"2.7.1","fixed_version":"2.8.2"}],
+      "exploit_available": false, "kev_listed": false, "epss_score": 0.087,
+      "attack_vector": "network", "auth_required": true,
+      "description": "Path traversal in Harbor container registry allows authenticated users to overwrite other users' container images — supply chain risk."
+    },
+    {
+      "id": "CVE-2024-1234",
+      "title": "Node.js prototype pollution via lodash — potential RCE",
+      "cvss_score": 7.3, "severity": "medium",
+      "affected_hosts": ["auth-service-prod","reporting-api-int"],
+      "affected_packages": [{"name":"lodash","installed_version":"4.17.19","fixed_version":"4.17.21"}],
+      "exploit_available": true, "kev_listed": false, "epss_score": 0.261,
+      "attack_vector": "network", "auth_required": false,
+      "description": "Prototype pollution in lodash merge/set functions allows modification of Object prototype, potentially leading to RCE or denial of service."
+    }
+  ],
+  "compliance_flags": [
+    { "framework": "PCI-DSS",  "control": "6.3.3",   "failing_vulns": ["CVE-2024-3094","CVE-2022-22965","CVE-2021-44228"], "status": "FAIL" },
+    { "framework": "SOC2",     "control": "CC7.1",    "failing_vulns": ["CVE-2024-1337","CVE-2024-9999","CVE-2024-6789"],  "status": "FAIL" },
+    { "framework": "ISO27001", "control": "A.12.6.1", "failing_vulns": ["CVE-2024-3094","CVE-2023-4863","CVE-2024-3400"], "status": "FAIL" }
+  ]
+}

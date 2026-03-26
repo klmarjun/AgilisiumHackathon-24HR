@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cyber">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Zenthra — Dashboard</title>
+<link rel="stylesheet" href="../css/themes.css"/>
+<link rel="stylesheet" href="../css/main.css"/>
+<link rel="stylesheet" href="../css/dashboard.css"/>
+<link rel="stylesheet" href="../css/chatbot.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<style>
+.nl-agent-status { font-size:11px; font-family:var(--font-mono,monospace); transition:all .2s; }
+.nl-agent-status.thinking { color:var(--ac); animation:blink 1s infinite; }
+.nl-agent-status.success  { color:var(--lo); }
+.nl-agent-status.error    { color:var(--cr); }
+</style>
+</head>
+<body>
+<div class="z-content">
+
+<!-- ENRICHMENT PROGRESS OVERLAY -->
+<div id="enrich-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:500;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(10px);">
+  <div style="background:var(--s1);border:1.5px solid var(--ac);border-radius:18px;padding:44px 56px;text-align:center;max-width:460px;width:92%;box-shadow:0 20px 80px rgba(0,0,0,.6);">
+    <div style="font-size:36px;margin-bottom:12px;">🔍</div>
+    <div style="font-family:'Syne',sans-serif;font-size:21px;font-weight:800;margin-bottom:6px;">Enriching CVE Data</div>
+    <div style="font-size:12px;color:var(--mu);margin-bottom:24px;" id="enrich-sub">Fetching live intelligence from NVD, CISA KEV &amp; EPSS…</div>
+    <!-- Progress bar -->
+    <div style="height:4px;background:var(--s2);border-radius:4px;overflow:hidden;margin-bottom:18px;">
+      <div id="enrich-bar" style="height:100%;width:0%;background:linear-gradient(90deg,var(--ac2,#7c3aed),var(--ac,#00d4ff));border-radius:4px;transition:width .5s ease;"></div>
+    </div>
+    <div id="enrich-msg"     style="font-size:13px;font-weight:600;color:var(--ac);margin-bottom:4px;">Starting…</div>
+    <div id="enrich-counter" style="font-size:11px;color:var(--mu);min-height:16px;margin-bottom:20px;"></div>
+    <!-- Data source badges -->
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:22px;">
+      <span id="badge-kev"  style="opacity:.3;font-size:11px;padding:4px 12px;border-radius:999px;background:rgba(255,63,63,.1);color:var(--cr);border:1px solid rgba(255,63,63,.3);transition:opacity .3s;">⚡ CISA KEV</span>
+      <span id="badge-epss" style="opacity:.3;font-size:11px;padding:4px 12px;border-radius:999px;background:rgba(var(--ac-rgb,0,212,255),.1);color:var(--ac);border:1px solid rgba(var(--ac-rgb,0,212,255),.3);transition:opacity .3s;">📊 EPSS</span>
+      <span id="badge-nvd"  style="opacity:.3;font-size:11px;padding:4px 12px;border-radius:999px;background:rgba(124,58,237,.1);color:#a78bfa;border:1px solid rgba(124,58,237,.3);transition:opacity .3s;">🛡 NVD</span>
+    </div>
+    <button onclick="skipEnrich()" style="font-family:var(--font-mono,monospace);font-size:11px;padding:8px 18px;border-radius:7px;border:1px solid var(--bd);background:transparent;color:var(--mu);cursor:pointer;transition:color .15s;" onmouseover="this.style.color='var(--tx)'" onmouseout="this.style.color='var(--mu)'">Skip &amp; use uploaded data →</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="site-header">
+  <a href="../index.html" class="logo-wrap">
+    <svg class="logo-icon" viewBox="0 0 48 48" fill="none">
+      <circle cx="24" cy="24" r="21" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 2" opacity="0.4"/>
+      <circle cx="24" cy="24" r="15" stroke="currentColor" stroke-width="1.5" opacity="0.7"/>
+      <line x1="24" y1="9" x2="24" y2="14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <line x1="24" y1="34" x2="24" y2="39" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <line x1="9" y1="24" x2="14" y2="24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <line x1="34" y1="24" x2="39" y2="24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <polygon points="24,17 30,24 24,31 18,24" fill="currentColor" opacity="0.9"/>
+      <line x1="24" y1="24" x2="36" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+    </svg>
+    <div>
+      <div class="logo-text">Zenthra</div>
+      <div class="logo-tagline">Agilisium · Security Intelligence</div>
+    </div>
+  </a>
+
+  <div class="header-right">
+    <div class="status-pill">
+      <span class="status-dot"></span>
+      <span id="hdr-org" style="color:var(--ac);font-size:11px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+      <span id="hdr-filename" style="color:var(--mu);font-size:11px;margin-left:4px"></span>
+    </div>
+    <div id="theme-switcher" class="theme-switcher"></div>
+    <!-- Alarm bell -->
+    <div style="position:relative;cursor:pointer" onclick="ZenAlarm.showAlarmCentre()" title="Alarm Centre">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--tx)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <div id="alarm-badge" style="display:none;position:absolute;top:-4px;right:-4px;width:16px;height:16px;border-radius:50%;background:#ff3f3f;color:#fff;font-size:9px;font-weight:700;align-items:center;justify-content:center;font-family:IBM Plex Mono,monospace">0</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;padding-left:10px;border-left:1px solid var(--bd)">
+      <div id="user-avatar" style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--ac2),var(--ac));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;cursor:default"></div>
+      <span id="user-name" style="font-size:12px;color:var(--tx2);max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+      <button class="btn-ghost" onclick="doLogout()" style="font-size:11px;padding:4px 10px;">Sign out</button>
+    </div>
+  </div>
+</header>
+
+<!-- UPLOAD SECTION -->
+<div id="upload-section" class="dashboard-wrap">
+  <div style="max-width:600px;margin:0 auto;padding:60px 20px;">
+
+    <!-- Hero -->
+    <div style="text-align:center;margin-bottom:44px;">
+      <div style="display:inline-block;font-size:11px;color:var(--ac);border:1px solid rgba(var(--ac-rgb),.28);padding:4px 16px;border-radius:999px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:20px;background:rgba(var(--ac-rgb),.05)">Upload &middot; Parse &middot; Triage &middot; Remediate</div>
+      <h1 style="font-size:clamp(28px,4vw,48px);font-weight:800;letter-spacing:-1.5px;line-height:1.1;margin-bottom:14px;">Vulnerability noise,<br><span style="color:var(--ac)">tamed in seconds.</span></h1>
+      <p style="font-size:13px;color:var(--mu);line-height:1.75;max-width:440px;margin:0 auto;">Upload your scan report and Zenthra rescores every CVE by actual business risk — not just CVSS.</p>
+    </div>
+
+    <!-- Drop zone -->
+    <div id="drop-zone"
+      style="border:1.5px dashed rgba(var(--ac-rgb),.25);border-radius:14px;padding:52px 36px;text-align:center;cursor:pointer;transition:all .25s;background:rgba(var(--ac-rgb),.012);"
+      ondragover="event.preventDefault();this.style.borderColor='var(--ac)';this.style.background='rgba(var(--ac-rgb),.05)'"
+      ondragleave="this.style.borderColor='rgba(var(--ac-rgb),.25)';this.style.background='rgba(var(--ac-rgb),.012)'"
+      ondrop="handleDrop(event)"
+      onclick="document.getElementById('file-input').click()">
+      <svg width="40" height="40" viewBox="0 0 40 40" fill="none" style="margin:0 auto 16px;display:block;opacity:.5;">
+        <polygon points="20,4 34,20 26,20 26,36 14,36 14,20 6,20" fill="none" stroke="var(--ac)" stroke-width="1.5" stroke-linejoin="round"/>
+      </svg>
+      <div style="font-size:16px;font-weight:700;margin-bottom:8px;">Drop your scan report here</div>
+      <div style="font-size:12px;color:var(--mu);margin-bottom:28px;">Drag &amp; drop, or click to browse files</div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;" onclick="event.stopPropagation()">
+        <button class="btn-primary" onclick="document.getElementById('file-input').click()">&#8593; Upload JSON report</button>
+        <button class="btn-secondary" onclick="Dashboard.loadDemo()">&#9889; Load demo report</button>
+      </div>
+      <input type="file" id="file-input" accept=".json,application/json" style="display:none" onchange="handleFileInput(event)"/>
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:22px;flex-wrap:wrap;">
+        <span style="font-size:10px;padding:3px 10px;border-radius:4px;border:1px solid var(--bd);color:var(--mu);">CVE JSON</span>
+        <span style="font-size:10px;padding:3px 10px;border-radius:4px;border:1px solid var(--bd);color:var(--mu);">Nessus</span>
+        <span style="font-size:10px;padding:3px 10px;border-radius:4px;border:1px solid var(--bd);color:var(--mu);">Qualys</span>
+        <span style="font-size:10px;padding:3px 10px;border-radius:4px;border:1px solid var(--bd);color:var(--mu);">OpenVAS</span>
+        <span style="font-size:10px;padding:3px 10px;border-radius:4px;border:1px solid var(--bd);color:var(--mu);">VulnIQ</span>
+      </div>
+    </div>
+
+    <!-- AI Agent hint -->
+    <div style="margin-top:20px;padding:13px 18px;background:var(--s2);border-radius:10px;border:1px solid var(--bd);display:flex;align-items:center;gap:13px;">
+      <div style="width:32px;height:32px;border-radius:50%;background:rgba(var(--ac-rgb),.12);border:1px solid rgba(var(--ac-rgb),.3);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;">&#x2B21;</div>
+      <div style="font-size:12px;color:var(--mu);line-height:1.65;">
+        <span style="color:var(--tx);font-weight:600;">No scanner? No problem.</span><br>
+        Open the <span style="color:var(--ac);font-weight:600;">AI chat</span> (bottom right) and describe your infrastructure in plain English — the Groq-powered agent generates a full report automatically.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- LOADING OVERLAY -->
+<div class="loading-overlay" id="loading-overlay">
+  <div class="scan-box">
+    <div class="scan-title">Analyzing report…</div>
+    <div class="scan-sub" id="scan-filename">Processing vulnerabilities</div>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+    <ul class="steps">
+      <li class="step" id="st0"><span class="sdot"></span>Parsing vulnerability data</li>
+      <li class="step" id="st1"><span class="sdot"></span>Querying exploit intelligence (KEV, PoC)</li>
+      <li class="step" id="st2"><span class="sdot"></span>Mapping asset criticality &amp; exposure</li>
+      <li class="step" id="st3"><span class="sdot"></span>Computing contextual risk scores</li>
+      <li class="step" id="st4"><span class="sdot"></span>Generating AI remediation brief</li>
+      <li class="step" id="st5"><span class="sdot"></span>Building dashboard</li>
+    </ul>
+  </div>
+</div>
+
+<!-- DASHBOARD SECTION -->
+<div id="dashboard-section" class="dashboard-wrap hidden">
+
+  <!-- STAT CARDS -->
+  <div class="stats-row" id="stat-cards"></div>
+
+  <!-- NL BAR -->
+  <div class="nl-bar">
+    <input id="nl-input" placeholder='Ask — "show remotely exploitable criticals" · "KEV only" · "production assets"'/>
+    <button onclick="runNL()">Ask AI →</button>
+  </div>
+
+  <!-- NAV TABS -->
+  <div class="nav-tabs">
+    <button class="ntab on" onclick="switchView('triage',this)">Triage</button>
+    <button class="ntab" onclick="switchView('heatmap',this)">Risk Map</button>
+    <button class="ntab" onclick="switchView('brief',this)">AI Brief</button>
+    <button class="ntab" onclick="switchView('compliance',this)">Compliance</button>
+    <button class="ntab" onclick="switchView('trends',this)">Trends</button>
+    <a href="playbooks.html" class="nav-link" style="align-self:center;" id="pb-nav-link">📋 Playbooks</a>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:8px;">
+      <button id="report-btn" onclick="generateReport()" style="display:none;font-family:var(--font-mono);font-size:11px;padding:6px 14px;border-radius:7px;background:rgba(var(--ac-rgb),.12);color:var(--ac);border:1px solid rgba(var(--ac-rgb),.35);cursor:pointer;align-items:center;gap:6px;" title="Generate PDF report of current filtered view">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Generate Report
+      </button>
+      <button class="btn-ghost" style="align-self:center;" onclick="resetDashboard()">← Upload new</button>
+    </div>
+  </div>
+
+  <!-- ── TRIAGE VIEW ── -->
+  <div class="view on" id="v-triage">
+    <div class="grid2">
+      <div>
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Prioritised vulnerabilities</span>
+            <span class="panel-tag" id="vuln-count-tag"></span>
+          </div>
+          <div class="filter-row">
+            <button class="fb on" onclick="setFilter('all',this)">All</button>
+            <button class="fb cr" onclick="setFilter('critical',this)" id="fb-critical">Critical</button>
+            <button class="fb hi" onclick="setFilter('high',this)"     id="fb-high">High</button>
+            <button class="fb me" onclick="setFilter('medium',this)"   id="fb-medium">Medium</button>
+            <button class="fb lo" onclick="setFilter('low',this)"      id="fb-low">Low</button>
+            <button class="fb"    onclick="setFilter('kev',this)">⚡ KEV</button>
+            <button class="fb"    onclick="setFilter('poc',this)">PoC</button>
+            <input class="search-input" id="vuln-search" placeholder="Search CVE / host…" oninput="Dashboard.renderList()"/>
+          </div>
+          <ul class="vuln-list" id="vuln-list"></ul>
+        </div>
+      </div>
+
+      <!-- RIGHT COL -->
+      <div class="right-col">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">⬡ Top 5 critical actions</span>
+            <button class="btn-ghost" onclick="copyBrief()" style="font-size:11px;">Copy</button>
+          </div>
+          <div style="padding:13px 18px 16px;" id="top5-brief"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">Exploit intelligence</span></div>
+          <div id="exploit-summary"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">Asset exposure</span></div>
+          <div class="chart-wrap"><canvas id="chart-exposure"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DETAIL PANEL -->
+    <div id="detail-panel" class="panel" style="display:none;margin-top:20px;">
+      <div class="panel-header">
+        <span class="panel-title" id="d-title"></span>
+        <button class="btn-ghost" onclick="closeDetail()" style="font-size:11px;">✕ Close</button>
+      </div>
+      <div class="dtabs">
+        <button class="dtab on" onclick="dTab('ov',this)">Overview</button>
+        <button class="dtab"    onclick="dTab('ai',this)">AI Analysis</button>
+        <button class="dtab"    onclick="dTab('ex',this)">Exploit Intel</button>
+        <button class="dtab"    onclick="dTab('fx',this)">Fix Steps</button>
+      </div>
+      <div class="dsec on" id="dt-ov"></div>
+      <div class="dsec"    id="dt-ai"></div>
+      <div class="dsec"    id="dt-ex"></div>
+      <div class="dsec"    id="dt-fx"></div>
+    </div>
+  </div>
+
+  <!-- ── HEATMAP VIEW ── -->
+  <div class="view" id="v-heatmap">
+    <div class="grid2">
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Risk heat map</span>
+          <span class="panel-tag">severity × exposure</span>
+        </div>
+        <div class="heatmap-grid" id="heatmap-grid"></div>
+        <div style="display:flex;justify-content:space-between;padding:0 20px 14px;font-size:10px;color:var(--mu);">
+          <span>← air-gapped</span><span>exposure →</span><span>internet →</span>
+        </div>
+      </div>
+      <div>
+        <div class="panel" style="margin-bottom:18px;">
+          <div class="panel-header"><span class="panel-title">Severity distribution</span></div>
+          <div class="chart-wrap"><canvas id="chart-sev"></canvas></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">Top affected hosts</span></div>
+          <div style="padding:8px 18px 14px;" id="top-hosts"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── BRIEF VIEW ── -->
+  <div class="view" id="v-brief">
+    <div class="grid2">
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">⬡ AI Remediation Brief</span>
+          <button class="btn-ghost" onclick="copyFullBrief()" style="font-size:11px;">Copy full brief</button>
+        </div>
+        <div style="padding:20px;max-height:620px;overflow-y:auto;" id="full-brief"></div>
+      </div>
+      <div class="right-col">
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">SLA timeline</span></div>
+          <div style="padding:15px 18px;" id="sla-breakdown"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">Risk score distribution</span></div>
+          <div class="chart-wrap"><canvas id="chart-risk"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── COMPLIANCE VIEW ── -->
+  <div class="view" id="v-compliance">
+    <div class="grid2">
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Compliance status</span></div>
+        <div id="comp-list"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Framework risk radar</span></div>
+        <div class="chart-wrap" style="max-height:300px;"><canvas id="chart-comp"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TRENDS VIEW ── -->
+  <div class="view" id="v-trends">
+    <div class="grid2">
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Severity breakdown</span></div>
+        <div style="padding:15px 18px;" id="sev-bars"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Top affected hosts</span></div>
+        <div style="padding:8px 18px 14px;" id="top-hosts-trends"></div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:18px;">
+      <div class="panel-header"><span class="panel-title">CVSS vs Business Risk Score</span><span class="panel-tag">dots above diagonal = rescored upward</span></div>
+      <div class="chart-wrap" style="max-height:280px;"><canvas id="chart-scatter"></canvas></div>
+    </div>
+  </div>
+
+</div><!-- end dashboard section -->
+
+<!-- AI CHATBOT WIDGET -->
+<div id="chat-widget">
+  <div class="chat-panel" id="chat-panel">
+    <div class="chat-header">
+      <div class="chat-agent">
+        <div class="agent-avatar" style="background:linear-gradient(135deg,var(--ac2),var(--ac));color:#fff;font-size:14px;">⬡</div>
+        <div>
+          <div class="agent-name">Zenthra AI</div>
+          <div class="agent-status" id="chat-status">● Online — ask me anything</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button id="chat-clear-btn" title="Clear chat" style="background:none;border:1px solid var(--bd);border-radius:6px;color:var(--mu);cursor:pointer;font-size:11px;padding:3px 8px;transition:all .15s;" onmouseover="this.style.color='var(--cr)'" onmouseout="this.style.color='var(--mu)'">Clear</button>
+        <button class="chat-close" id="chat-close-btn">✕</button>
+      </div>
+    </div>
+
+    <div class="chat-messages" id="chat-messages"></div>
+
+    <div class="quick-chips" id="quick-chips">
+      <button class="qchip" data-msg="What should I fix first?">What to fix first?</button>
+      <button class="qchip" data-msg="Show all vulnerabilities I can fix today">Fix today</button>
+      <button class="qchip" data-msg="Show all KEV vulnerabilities">KEV list</button>
+      <button class="qchip" data-msg="Give me a 24-hour incident response plan">IR plan</button>
+      <button class="qchip" data-msg="Which vulnerabilities have no login required to exploit?">No-auth vulns</button>
+      <button class="qchip" data-msg="Who are you and what can you do?">About you</button>
+    </div>
+
+    <div class="chat-input-wrap">
+      <textarea class="chat-textarea" id="chat-textarea" placeholder="Ask anything — CVE details, fix steps, IR plans, risk scores…" rows="1"></textarea>
+      <button class="chat-send" id="chat-send-btn" title="Send (Enter)">↑</button>
+    </div>
+  </div>
+
+  <button class="chat-toggle-btn" id="chat-toggle-btn" title="Zenthra AI Analyst">💬</button>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="../js/alarms.js"></script>
+<script src="../js/report.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/enrichment.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/theme.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/chatbot.js"></script>
+<script src="../js/playbooks.js"></script>
+<script src="../js/dashboard.js"></script>
+<script src="../js/nlupload.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var session = Auth.requireAuth();
+  if (!session) return;
+
+  var avatarEl = document.getElementById('user-avatar');
+  var nameEl   = document.getElementById('user-name');
+  if (avatarEl) avatarEl.textContent = session.initials || (session.name ? session.name[0].toUpperCase() : 'U');
+  if (nameEl)   nameEl.textContent   = session.name || '';
+
+  ThemeManager.renderSwitcher(document.getElementById('theme-switcher'));
+  ZenChat.init();
+  // Load saved NVD key
+  var _savedKey = localStorage.getItem('zenthra_nvd_key');
+  if (_savedKey && typeof ZENTHRA_CONFIG !== 'undefined') ZENTHRA_CONFIG.NVD_API_KEY = _savedKey;
+
+  // AUTO-RESTORE: reload saved report without showing upload screen
+  var _saved = localStorage.getItem('zenthra_report');
+  if (_saved) {
+    try {
+      var _raw = JSON.parse(_saved);
+      var _proc = RiskEngine.processReport(_raw);
+      window._zenthraCachedReport = _proc;
+      window._reportMeta = _raw.report_metadata;
+      document.getElementById('upload-section').classList.add('hidden');
+      document.getElementById('dashboard-section').classList.remove('hidden');
+      var _orgEl = document.getElementById('hdr-org');
+      if (_orgEl) _orgEl.textContent = (_raw.report_metadata && _raw.report_metadata.organization) || '';
+      Dashboard.startFromRestored(_proc);
+      ZenChat.setReport(_proc);
+      ZenAlarm.start(_proc);
+      // Handle ?tab= routing from playbooks
+      var _tab = new URLSearchParams(window.location.search).get('tab');
+      if (_tab) {
+        window.history.replaceState({}, '', window.location.pathname);
+        setTimeout(function(){
+          var allNtabs = document.querySelectorAll('.ntab');
+          for (var ti = 0; ti < allNtabs.length; ti++) {
+            var oc = allNtabs[ti].getAttribute('onclick') || '';
+            if (oc.indexOf(_tab) !== -1) { allNtabs[ti].click(); break; }
+          }
+        }, 200);
+      }
+    } catch(e) { localStorage.removeItem('zenthra_report'); }
+  }
+
+  // Wire clear button
+  var clearBtn = document.getElementById('chat-clear-btn');
+  if (clearBtn) {
+    clearBtn.onclick = function() {
+      var msgs = document.getElementById('chat-messages');
+      if (msgs) msgs.innerHTML = '';
+      ZenChat.setReport(window._zenthraCachedReport || null);
+    };
+  }
+});
+
+function handleDrop(e) {
+  e.preventDefault();
+  var dz = document.getElementById('drop-zone');
+  if (dz) { dz.style.borderColor = ''; dz.style.background = ''; }
+  var f = e.dataTransfer.files[0];
+  if (f) readFile(f);
+}
+function handleFileInput(e) {
+  var f = e.target.files[0];
+  if (f) readFile(f);
+}
+function readFile(f) {
+  if (!f.name.endsWith('.json') && f.type !== 'application/json') {
+    Dashboard.toast('Please upload a JSON file.', 'error');
+    return;
+  }
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      var rawData = JSON.parse(ev.target.result);
+      var sfEl = document.getElementById('scan-filename');
+      if (sfEl) sfEl.textContent = f.name;
+      // Enrich then load
+      runEnrichment(rawData, f.name);
+    } catch(err) {
+      Dashboard.toast('Invalid JSON: ' + err.message, 'error');
+    }
+  };
+  reader.readAsText(f);
+}
+function showReportBtn() {
+  var btn = document.getElementById('report-btn');
+  if (!btn) return;
+  btn.style.display = 'flex';
+  updateReportBtnLabel();
+}
+function updateReportBtnLabel() {
+  var btn = document.getElementById('report-btn');
+  if (!btn || !window._zenthraCachedReport) return;
+  var total    = (window._zenthraCachedReport.vulns || []).length;
+  var filtered = Dashboard.getFiltered ? Dashboard.getFiltered() : window._zenthraCachedReport.vulns;
+  var count    = filtered.length;
+  if (count === total) {
+    btn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Generate Report (' + total + ')';
+  } else {
+    btn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Report (' + count + '/' + total + ' filtered)';
+  }
+}
+function generateReport() {
+  if (!window._zenthraCachedReport) { Dashboard.toast('Load a report first.', 'error'); return; }
+  // Get the actual filtered vulns from the Dashboard engine — NOT from the DOM
+  var filtered = Dashboard.getFiltered ? Dashboard.getFiltered() : (window._zenthraCachedReport.vulns || []);
+  var meta     = window._reportMeta || (window._zenthraCachedReport.report_metadata) || {};
+  // Build a human-readable filter label
+  var filterVal   = Dashboard.getCurFilter ? Dashboard.getCurFilter() : 'all';
+  var labelMap    = {all:'All Vulnerabilities',critical:'Critical Only',high:'High Severity',
+                     medium:'Medium Severity',low:'Low Severity',kev:'KEV Listed Only',poc:'With Public Exploits'};
+  var filterLabel = labelMap[filterVal] || filterVal;
+  // Append search query if any
+  var searchQ = (document.getElementById('vuln-search') || {}).value || '';
+  if (searchQ.trim()) filterLabel += ' (search: "' + searchQ.trim() + '")';
+  Dashboard.toast('Generating report for ' + filtered.length + ' vulnerabilities…');
+  setTimeout(function() { ZenReport.generate(filtered, meta, filterLabel); }, 150);
+}
+
+/* ─── ENRICHMENT FLOW ─── */
+var _enrichRaw  = null;
+var _enrichName = '';
+var _enrichSkip = false;
+
+function runEnrichment(rawData, filename) {
+  _enrichRaw  = rawData;
+  _enrichName = filename;
+  _enrichSkip = false;
+
+  // If no internet or enrichment disabled, skip straight to analysis
+  var shouldEnrich = typeof ZENTHRA_CONFIG === 'undefined' || ZENTHRA_CONFIG.ENRICH_ON_UPLOAD !== false;
+  if (!shouldEnrich) { Dashboard.startAnalysis(rawData, filename); return; }
+
+  // Show overlay
+  var ov = document.getElementById('enrich-overlay');
+  if (ov) ov.style.display = 'flex';
+  // Reset badges
+  ['badge-kev','badge-epss','badge-nvd'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.style.opacity = '.3';
+  });
+
+  Enrichment.enrichReport(
+    rawData.vulnerabilities || [],
+    /* onProgress */ function(done, total, msg) {
+      var pct = total > 0 ? Math.min(100, Math.round(done / total * 100)) : 0;
+      var bar = document.getElementById('enrich-bar');
+      var msgEl = document.getElementById('enrich-msg');
+      var ctr   = document.getElementById('enrich-counter');
+      var sub   = document.getElementById('enrich-sub');
+      if (bar)   bar.style.width = pct + '%';
+      if (msgEl) msgEl.textContent = msg.length > 72 ? msg.slice(0,72) + '…' : msg;
+      if (ctr)   ctr.textContent  = done > 0 ? done + ' / ' + total + ' CVEs enriched' : '';
+      // Light up badges as data arrives
+      if (msg.indexOf('KEV') !== -1 || done > 0) {
+        var kb = document.getElementById('badge-kev'); if (kb) kb.style.opacity = '1';
+      }
+      if (msg.indexOf('EPSS') !== -1 || done > 0) {
+        var eb = document.getElementById('badge-epss'); if (eb) eb.style.opacity = '1';
+      }
+      if (done > 0) {
+        var nb = document.getElementById('badge-nvd'); if (nb) nb.style.opacity = '1';
+      }
+    },
+    /* onComplete */ function(enrichedVulns) {
+      if (_enrichSkip) return;
+      rawData.vulnerabilities = enrichedVulns;
+      // Save enriched data to localStorage
+      localStorage.setItem('zenthra_report', JSON.stringify(rawData));
+      var ov = document.getElementById('enrich-overlay');
+      if (ov) ov.style.display = 'none';
+      Dashboard.startAnalysis(rawData, _enrichName);
+    }
+  );
+}
+
+function skipEnrich() {
+  _enrichSkip = true;
+  var ov = document.getElementById('enrich-overlay');
+  if (ov) ov.style.display = 'none';
+  if (_enrichRaw) Dashboard.startAnalysis(_enrichRaw, _enrichName);
+}
+
+function resetDashboard() {
+  document.getElementById('upload-section').classList.remove('hidden');
+  document.getElementById('dashboard-section').classList.add('hidden');
+  var fi = document.getElementById('file-input');
+  if (fi) fi.value = '';
+  var ho = document.getElementById('hdr-org');
+  var hf = document.getElementById('hdr-filename');
+  if (ho) ho.textContent = '';
+  if (hf) hf.textContent = '';
+}
+function doLogout() {
+  Auth.logout();
+  window.location.href = '../index.html';
+}
+
+function switchUploadMode(mode) {
+  var fileMode = document.getElementById('upload-mode-file');
+  var nlMode   = document.getElementById('upload-mode-nl');
+  var fileBtn  = document.getElementById('mode-file-btn');
+  var nlBtn    = document.getElementById('mode-nl-btn');
+  if (!fileMode || !nlMode) return;
+  if (mode === 'file') {
+    fileMode.style.display = 'block'; nlMode.style.display = 'none';
+    fileBtn.style.background = 'rgba(var(--ac-rgb),.08)'; fileBtn.style.color = 'var(--ac)';
+    nlBtn.style.background = 'var(--s2)'; nlBtn.style.color = 'var(--mu)';
+  } else {
+    fileMode.style.display = 'none'; nlMode.style.display = 'block';
+    nlBtn.style.background = 'rgba(var(--ac-rgb),.08)'; nlBtn.style.color = 'var(--ac)';
+    fileBtn.style.background = 'var(--s2)'; fileBtn.style.color = 'var(--mu)';
+    var ta = document.getElementById('nl-agent-input'); if(ta) ta.focus();
+    // Auto-check Ollama when user opens NL tab
+    if (typeof NLUpload !== 'undefined') { setTimeout(NLUpload.checkAndUpdateStatus, 300); }
+  }
+}
+var NL_EXAMPLES = [
+  'We are an e-commerce company. Public-facing React storefront on Nginx, a Node.js payments API on AWS EC2, PostgreSQL database for orders, Redis cache for sessions. Scanner found Log4Shell on the payments API, unauthenticated Redis on port 6379, and HTTP/2 Rapid Reset on Nginx. We handle credit card data so PCI-DSS compliance matters.',
+  'We are a healthcare startup storing patient records. Public patient portal on Spring Boot, internal EHR database on PostgreSQL, FHIR API server, Jenkins CI/CD server. Found Spring4Shell on patient portal, debug endpoint leaking JWT tokens on the FHIR API, kernel privilege escalation on CI server. HIPAA compliance is critical.',
+  'We are a SaaS company. Public API gateway on Nginx, Python Django backend, MongoDB database, Kafka message broker, Kubernetes cluster. Found Nginx command injection, unauthenticated Kafka broker, prototype pollution in a dependency, Kubernetes RBAC privilege escalation. SOC2 audit coming up.',
+  'We are a fintech company. Mobile banking API on AWS (internet-facing), auth service with SSO, core banking PostgreSQL database, transaction message queue, monitoring stack. Pentest found XZ Utils backdoor on mobile API, auth debug endpoint exposing JWT keys, SQL injection in reporting, secrets leaked in CI/CD logs. PCI-DSS and SOC2 required.'
+];
+function fillExample(idx) {
+  var ta = document.getElementById('nl-agent-input');
+  if (!ta) return;
+  ta.value = NL_EXAMPLES[idx] || '';
+  var el = document.getElementById('nl-char-count'); if(el) el.textContent = ta.value.length + ' chars';
+  var st = document.getElementById('nl-agent-status'); if(st){st.textContent='';st.className='nl-agent-status';}
+  ta.focus();
+}
+function updateCharCount(ta) {
+  var el = document.getElementById('nl-char-count'); if(el) el.textContent = ta.value.length + ' chars';
+}
+document.addEventListener('keydown', function(e) {
+  if ((e.ctrlKey||e.metaKey) && e.key==='Enter') {
+    var ta = document.getElementById('nl-agent-input');
+    if (ta && document.activeElement===ta) NLUpload.analyse(ta.value);
+  }
+});
+
+</script>
+</body>
+</html>

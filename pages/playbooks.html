@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cyber">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Zenthra — Playbooks</title>
+<link rel="stylesheet" href="../css/themes.css"/>
+<link rel="stylesheet" href="../css/main.css"/>
+<link rel="stylesheet" href="../css/playbooks.css"/>
+</head>
+<body>
+<div class="z-content">
+
+<!-- HEADER -->
+<header class="site-header">
+  <a href="dashboard.html" class="logo-wrap">
+    <svg class="logo-icon" viewBox="0 0 48 48" fill="none">
+      <circle cx="24" cy="24" r="21" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 2" opacity="0.4"/>
+      <circle cx="24" cy="24" r="15" stroke="currentColor" stroke-width="1.5" opacity="0.7"/>
+      <line x1="24" y1="9"  x2="24" y2="14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <line x1="24" y1="34" x2="24" y2="39" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <line x1="9"  y1="24" x2="14" y2="24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <line x1="34" y1="24" x2="39" y2="24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <polygon points="24,17 30,24 24,31 18,24" fill="currentColor" opacity="0.9"/>
+      <line x1="24" y1="24" x2="36" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+    </svg>
+    <div>
+      <div class="logo-text">Zenthra</div>
+      <div class="logo-tagline">Vulnerability Intelligence</div>
+    </div>
+  </a>
+  <div class="header-right">
+    <div id="theme-switcher" class="theme-switcher"></div>
+    <div style="display:flex;align-items:center;gap:8px;padding-left:10px;border-left:1px solid var(--bd)">
+      <div id="user-avatar" style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--ac2),var(--ac));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;cursor:default;"></div>
+      <span id="user-name" style="font-size:12px;color:var(--tx2);max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+      <button class="btn-ghost" onclick="Auth.logout();window.location.href='../index.html'" style="font-size:11px;padding:4px 10px;">Sign out</button>
+    </div>
+  </div>
+</header>
+
+<!-- PERSISTENT NAV BAR — mirrors dashboard tabs -->
+<div style="background:var(--s1);border-bottom:1px solid var(--bd);padding:0 32px;display:flex;align-items:stretch;position:sticky;top:61px;z-index:150;backdrop-filter:blur(12px);">
+  <a href="dashboard.html?tab=triage" id="nav-triage" style="font-family:IBM Plex Mono,monospace;font-size:12px;padding:12px 16px;color:var(--mu);text-decoration:none;border-bottom:2px solid transparent;display:flex;align-items:center;transition:all .15s;" onmouseover="this.style.color='var(--tx)'" onmouseout="this.style.color='var(--mu)'">Triage</a>
+  <a href="dashboard.html?tab=heatmap" style="font-family:IBM Plex Mono,monospace;font-size:12px;padding:12px 16px;color:var(--mu);text-decoration:none;border-bottom:2px solid transparent;display:flex;align-items:center;transition:all .15s;" onmouseover="this.style.color='var(--tx)'" onmouseout="this.style.color='var(--mu)'">Risk Map</a>
+  <a href="dashboard.html?tab=brief" style="font-family:IBM Plex Mono,monospace;font-size:12px;padding:12px 16px;color:var(--mu);text-decoration:none;border-bottom:2px solid transparent;display:flex;align-items:center;transition:all .15s;" onmouseover="this.style.color='var(--tx)'" onmouseout="this.style.color='var(--mu)'">AI Brief</a>
+  <a href="dashboard.html?tab=compliance" style="font-family:IBM Plex Mono,monospace;font-size:12px;padding:12px 16px;color:var(--mu);text-decoration:none;border-bottom:2px solid transparent;display:flex;align-items:center;transition:all .15s;" onmouseover="this.style.color='var(--tx)'" onmouseout="this.style.color='var(--mu)'">Compliance</a>
+  <a href="dashboard.html?tab=trends" style="font-family:IBM Plex Mono,monospace;font-size:12px;padding:12px 16px;color:var(--mu);text-decoration:none;border-bottom:2px solid transparent;display:flex;align-items:center;transition:all .15s;" onmouseover="this.style.color='var(--tx)'" onmouseout="this.style.color='var(--mu)'">Trends</a>
+  <a href="playbooks.html" style="font-family:IBM Plex Mono,monospace;font-size:12px;padding:12px 16px;color:var(--ac);text-decoration:none;border-bottom:2px solid var(--ac);display:flex;align-items:center;font-weight:500;">📋 Playbooks</a>
+  <!-- Prominent back to triage button -->
+  <a href="dashboard.html?tab=triage" style="margin-left:auto;align-self:center;font-family:IBM Plex Mono,monospace;font-size:11px;padding:7px 16px;border-radius:8px;background:rgba(var(--ac-rgb),.1);border:1px solid rgba(var(--ac-rgb),.3);color:var(--ac);text-decoration:none;display:flex;align-items:center;gap:6px;">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    Back to Triage
+  </a>
+</div>
+
+<div class="playbooks-wrap">
+
+  <!-- PAGE HEADER -->
+  <div class="pb-header">
+    <div>
+      <h2>Security Playbooks</h2>
+      <p>Step-by-step remediation plans with exact fix commands for every vulnerability</p>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <input class="pb-search" id="pb-search" placeholder="Search CVE, package, or type…" oninput="renderList()"/>
+      <button class="pb-export" onclick="exportAll()">↓ Export all</button>
+    </div>
+  </div>
+
+  <!-- NO REPORT STATE -->
+  <div id="no-report-state" style="display:none;">
+    <div class="pb-empty">
+      <div class="icon" style="font-size:44px;margin-bottom:16px;">📋</div>
+      <div style="font-family:var(--font-display,Syne,sans-serif);font-size:18px;font-weight:700;margin-bottom:8px;">No report loaded</div>
+      <p style="font-size:13px;color:var(--mu);margin-bottom:20px;">Upload a report on the dashboard first, then come back here.</p>
+      <div id="no-report-error" style="font-size:11px;color:var(--cr);margin-bottom:12px;"></div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <a href="dashboard.html" style="font-family:var(--font-mono,monospace);font-size:12px;padding:9px 20px;border-radius:8px;background:var(--ac);color:#000;font-weight:600;text-decoration:none;">← Go to Dashboard</a>
+        <button onclick="loadPlaybooks()" style="font-family:var(--font-mono,monospace);font-size:12px;padding:9px 20px;border-radius:8px;border:1px solid var(--bd);background:transparent;color:var(--mu);cursor:pointer;">↻ Retry</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div id="pb-main" style="display:none;">
+
+    <!-- FILTER ROW -->
+    <div class="pb-filters">
+      <button class="pb-filter on" onclick="setFilter('all',this)">All</button>
+      <button class="pb-filter p0"  onclick="setFilter('P0',this)">P0 — Critical</button>
+      <button class="pb-filter p1"  onclick="setFilter('P1',this)">P1 — High</button>
+      <button class="pb-filter p2"  onclick="setFilter('P2',this)">P2 — Medium</button>
+      <button class="pb-filter"     onclick="setFilter('kev',this)">⚡ KEV</button>
+      <button class="pb-filter"     onclick="setFilter('rce',this)">RCE</button>
+      <button class="pb-filter"     onclick="setFilter('misconfiguration',this)">Misconfig</button>
+      <span class="pb-count" id="pb-count"></span>
+    </div>
+
+    <!-- GRID -->
+    <div class="pb-grid">
+      <!-- LIST -->
+      <div class="pb-list" id="pb-list"></div>
+
+      <!-- DETAIL -->
+      <div class="pb-detail" id="pb-detail">
+        <div class="pb-no-sel">
+          <div class="icon">📋</div>
+          <p>Select a playbook from the list</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end playbooks-wrap -->
+
+<div id="toast-container"></div>
+
+<script src="../js/alarms.js"></script>
+<script src="../js/report.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/theme.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/playbooks.js"></script>
+<script>
+var ALL_ITEMS = [];
+var curFilter = 'all';
+var curId     = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+  var session = Auth.requireAuth();
+  if (!session) return;
+  var av = document.getElementById('user-avatar');
+  if (av) av.textContent = session.initials || (session.name && session.name[0]) || 'U';
+  ThemeManager.renderSwitcher(document.getElementById('theme-switcher'));
+  loadPlaybooks();
+});
+
+function loadPlaybooks() {
+  var raw = localStorage.getItem('zenthra_report');
+  var noState = document.getElementById('no-report-state');
+  var pbMain  = document.getElementById('pb-main');
+
+  if (!raw) {
+    if (noState) noState.style.display = 'block';
+    if (pbMain)  pbMain.style.display  = 'none';
+    return;
+  }
+
+  try {
+    var data = JSON.parse(raw);
+
+    // Validate the parsed data has vulnerabilities
+    if (!data || !data.vulnerabilities || !data.vulnerabilities.length) {
+      if (noState) noState.style.display = 'block';
+      return;
+    }
+
+    var processed = RiskEngine.processReport(data);
+
+    if (!processed || !processed.vulns || !processed.vulns.length) {
+      if (noState) noState.style.display = 'block';
+      return;
+    }
+
+    ALL_ITEMS = PlaybookEngine.getAllPlaybooks(processed.vulns);
+
+    if (!ALL_ITEMS.length) {
+      if (noState) noState.style.display = 'block';
+      return;
+    }
+
+    if (noState) noState.style.display = 'none';
+    if (pbMain)  pbMain.style.display  = 'block';
+
+    renderList();
+
+    // Auto-select: prefer ?cve= param, else first item
+    var params  = new URLSearchParams(window.location.search);
+    var jumpCve = params.get('cve');
+    if (jumpCve) {
+      var found = ALL_ITEMS.find(function(it){ return it.vuln.id === jumpCve; });
+      if (found) { selectItem(jumpCve); return; }
+    }
+    selectItem(ALL_ITEMS[0].vuln.id);
+
+  } catch(e) {
+    console.error('Playbooks load error:', e);
+    if (noState) {
+      noState.style.display = 'block';
+      var errEl = document.getElementById('no-report-error');
+      if (errEl) errEl.textContent = 'Error loading report: ' + e.message;
+    }
+  }
+}
+
+function setFilter(f, btn) {
+  curFilter = f;
+  document.querySelectorAll('.pb-filter').forEach(function(b){ b.classList.remove('on'); });
+  btn.classList.add('on');
+  renderList();
+}
+
+function renderList() {
+  var q = (document.getElementById('pb-search').value || '').toLowerCase();
+  var filtered = ALL_ITEMS.filter(function(item) {
+    var v = item.vuln, pb = item.playbook;
+    if (curFilter !== 'all') {
+      if (curFilter === 'kev'  && !v.kev_listed) return false;
+      if (curFilter === 'P0'   && pb.priority !== 'P0') return false;
+      if (curFilter === 'P1'   && pb.priority !== 'P1') return false;
+      if (curFilter === 'P2'   && pb.priority !== 'P2') return false;
+      if (curFilter === 'rce'  && pb.type !== 'rce') return false;
+      if (curFilter === 'misconfiguration' && pb.type !== 'misconfiguration') return false;
+    }
+    if (q) {
+      var text = v.id + ' ' + v.title + ' ' + (pb.type||'') + ' ' + (v.affected_hosts||[]).join(' ');
+      if (text.toLowerCase().indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+
+  var el = document.getElementById('pb-list');
+  document.getElementById('pb-count').textContent = filtered.length + ' playbooks';
+
+  if (!filtered.length) {
+    el.innerHTML = '<div class="pb-empty"><div class="icon">🔍</div><p>No playbooks match that filter.</p></div>';
+    return;
+  }
+
+  el.innerHTML = filtered.map(function(item) {
+    var v = item.vuln, pb = item.playbook;
+    var col = pb.priority==='P0'?'var(--cr)':pb.priority==='P1'?'var(--hi)':pb.priority==='P2'?'var(--me)':'var(--lo)';
+    return '<div class="pb-card' + (curId===v.id?' active':'') + '" style="--card-color:'+col+'" onclick="selectItem(\''+v.id+'\')">' +
+      '<div class="pb-card-top">' +
+        '<span class="pb-cve-id">' + v.id + '</span>' +
+        '<span class="pb-priority ' + pb.priority + '">' + pb.priority + '</span>' +
+      '</div>' +
+      '<div class="pb-card-title">' + v.title.slice(0,72) + (v.title.length>72?'…':'') + '</div>' +
+      '<div class="pb-card-meta">' +
+        '<span class="pb-tag type">' + pb.type + '</span>' +
+        '<span class="pb-tag sla">' + v.sla + '</span>' +
+        (v.kev_listed ? '<span class="pb-tag kev">⚡ KEV</span>' : '') +
+        (pb.generated ? '<span class="pb-tag">auto-generated</span>' : '<span class="pb-tag" style="color:var(--lo);border-color:rgba(34,211,161,.3)">detailed</span>') +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function selectItem(id) {
+  curId = id;
+  renderList(); // refresh active state
+
+  var item = null;
+  for (var i=0;i<ALL_ITEMS.length;i++){ if(ALL_ITEMS[i].vuln.id===id){ item=ALL_ITEMS[i]; break; } }
+  if (!item) return;
+
+  var v = item.vuln, pb = item.playbook;
+  var det = document.getElementById('pb-detail');
+  var prioClass = pb.priority.toLowerCase();
+
+  // Build phases HTML
+  var phaseTabs = pb.phases.map(function(p, i){
+    return '<button class="pb-phase-tab' + (i===0?' on':'') + '" onclick="switchPhase('+i+',this)">' +
+      'Phase ' + (i+1) + '</button>';
+  }).join('');
+
+  var phaseContents = pb.phases.map(function(p, i){
+    var stepsHtml = '<ul class="pb-steps">' +
+      p.steps.map(function(s, si){
+        return '<li class="pb-step"><span class="pb-step-num">'+(si+1)+'</span>' + s + '</li>';
+      }).join('') + '</ul>';
+
+    var cmdsHtml = '';
+    if (p.commands && p.commands.length) {
+      cmdsHtml = '<div class="pb-cmd-section"><h5>Commands</h5>' +
+        p.commands.map(function(c){
+          var escapedCmd = c.cmd.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+          var cmdB64 = btoa(unescape(encodeURIComponent(c.cmd)));
+          return '<div class="pb-cmd">' +
+            '<div class="pb-cmd-label">' +
+              '<span>' + c.label + '</span>' +
+              '<div style="display:flex;gap:6px;align-items:center;">' +
+                '<span class="pb-cmd-shell">' + c.shell + '</span>' +
+                '<button class="pb-cmd-copy" onclick="copyCmd(\''+cmdB64+'\',this)">Copy</button>' +
+              '</div>' +
+            '</div>' +
+            '<pre>' + escapedCmd + '</pre>' +
+          '</div>';
+        }).join('') + '</div>';
+    }
+
+    return '<div class="pb-phase' + (i===0?' on':'') + '" id="phase-'+i+'">' +
+      stepsHtml + cmdsHtml + '</div>';
+  }).join('');
+
+  // Interim / rollback / refs
+  var interimHtml = pb.interim && pb.interim.length ? '<div class="pb-section"><h4 class="interim">⚡ Interim mitigations</h4><ul>' +
+    pb.interim.map(function(s){ return '<li>'+s+'</li>'; }).join('') + '</ul></div>' : '';
+
+  var rollbackHtml = pb.rollback && pb.rollback.length ? '<div class="pb-section"><h4 class="rollback">↩ Rollback steps</h4><ul>' +
+    pb.rollback.map(function(s){
+      var escaped = s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      return '<li style="font-family:var(--font-mono);font-size:11px;">'+escaped+'</li>';
+    }).join('') + '</ul></div>' : '';
+
+  var refsHtml = pb.references && pb.references.length ? '<div class="pb-section"><h4 class="refs">📎 References</h4><ul>' +
+    pb.references.map(function(r){ return '<li><a href="'+r+'" target="_blank">'+r+'</a></li>'; }).join('') + '</ul></div>' : '';
+
+  det.innerHTML =
+    '<div class="pb-det-header">' +
+      '<div class="pb-det-cve">' + v.id + '</div>' +
+      '<div class="pb-det-title">' + pb.title + '</div>' +
+      '<div class="pb-det-meta">' +
+        '<span class="pb-badge '+prioClass+'">' + pb.priority + ' — ' + (pb.priority==='P0'?'Critical':pb.priority==='P1'?'High':'Medium') + '</span>' +
+        '<span class="pb-badge type">' + pb.type + '</span>' +
+        '<span class="pb-badge sla">SLA: ' + v.sla + '</span>' +
+        (v.kev_listed ? '<span class="pb-badge p0">⚡ KEV</span>' : '') +
+        (pb.generated ? '<span class="pb-badge gen">auto-generated</span>' : '<span class="pb-badge" style="background:rgba(34,211,161,.1);color:var(--lo)">detailed playbook</span>') +
+        '<button style="margin-left:auto;font-family:var(--font-mono);font-size:10px;padding:3px 10px;border-radius:5px;border:1px solid var(--bd);background:transparent;color:var(--mu);cursor:pointer;" onclick="exportOne(\''+v.id+'\')">Export</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="pb-overview">' + pb.overview + '</div>' +
+    '<div class="pb-phase-tabs">' + phaseTabs + '</div>' +
+    phaseContents +
+    interimHtml + rollbackHtml + refsHtml;
+
+  // Scroll detail to top
+  det.scrollTop = 0;
+}
+
+function switchPhase(idx, btn) {
+  document.querySelectorAll('#pb-detail .pb-phase-tab').forEach(function(b){ b.classList.remove('on'); });
+  document.querySelectorAll('#pb-detail .pb-phase').forEach(function(p){ p.classList.remove('on'); });
+  btn.classList.add('on');
+  var ph = document.getElementById('phase-'+idx);
+  if (ph) ph.classList.add('on');
+}
+
+function copyCmd(b64, btn) {
+  try {
+    var text = decodeURIComponent(escape(atob(b64)));
+    navigator.clipboard.writeText(text).then(function(){
+      btn.textContent = 'Copied!';
+      setTimeout(function(){ btn.textContent = 'Copy'; }, 1500);
+    });
+  } catch(e) {
+    btn.textContent = 'Copy failed';
+    setTimeout(function(){ btn.textContent = 'Copy'; }, 1500);
+  }
+}
+
+function exportOne(id) {
+  var item = null;
+  for (var i=0;i<ALL_ITEMS.length;i++){ if(ALL_ITEMS[i].vuln.id===id){ item=ALL_ITEMS[i]; break; } }
+  if (!item) return;
+  var v = item.vuln, pb = item.playbook;
+  var lines = ['# Zenthra Playbook — ' + v.id, '## ' + pb.title, '', '**Priority:** ' + pb.priority + '  **SLA:** ' + v.sla, '', '### Overview', pb.overview, ''];
+  pb.phases.forEach(function(p, i){
+    lines.push('### ' + p.phase);
+    p.steps.forEach(function(s, j){ lines.push((j+1)+'. '+s); });
+    if (p.commands && p.commands.length) {
+      lines.push(''); lines.push('**Commands:**');
+      p.commands.forEach(function(c){ lines.push('```'+c.shell); lines.push(c.cmd); lines.push('```'); });
+    }
+    lines.push('');
+  });
+  if (pb.interim && pb.interim.length) { lines.push('### Interim Mitigations'); pb.interim.forEach(function(s){ lines.push('- '+s); }); lines.push(''); }
+  if (pb.rollback && pb.rollback.length){ lines.push('### Rollback'); pb.rollback.forEach(function(s){ lines.push('- '+s); }); lines.push(''); }
+  if (pb.references && pb.references.length){ lines.push('### References'); pb.references.forEach(function(r){ lines.push('- '+r); }); }
+  var blob = new Blob([lines.join('\n')], {type:'text/markdown'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'playbook-' + v.id + '.md';
+  a.click();
+}
+
+function exportAll() {
+  var lines = ['# Zenthra — Full Playbook Export', '## Generated: ' + new Date().toISOString(), '', '---', ''];
+  ALL_ITEMS.forEach(function(item){
+    var v = item.vuln, pb = item.playbook;
+    lines.push('# ' + v.id + ' — ' + pb.title);
+    lines.push('**Priority:** ' + pb.priority + ' | **SLA:** ' + v.sla + ' | **Type:** ' + pb.type);
+    lines.push(''); lines.push(pb.overview); lines.push('');
+    pb.phases.forEach(function(p){
+      lines.push('## ' + p.phase);
+      p.steps.forEach(function(s,j){ lines.push((j+1)+'. '+s); });
+      if (p.commands && p.commands.length) {
+        p.commands.forEach(function(c){ lines.push('```'+c.shell+'\n'+c.cmd+'\n```'); });
+      }
+      lines.push('');
+    });
+    lines.push('---'); lines.push('');
+  });
+  var blob = new Blob([lines.join('\n')], {type:'text/markdown'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'zenthra-playbooks-all.md';
+  a.click();
+}
+</script>
+</body>
+</html>

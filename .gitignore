@@ -1,0 +1,13 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Note: js/config.js IS committed for GitHub Pages hosting
+# Keys are free-tier demo keys — rotate after hackathon

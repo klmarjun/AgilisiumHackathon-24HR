@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cyber">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Zenthra — Agilisium</title>
+<link rel="stylesheet" href="css/themes.css"/>
+<link rel="stylesheet" href="css/main.css"/>
+<link rel="stylesheet" href="css/auth.css"/>
+</head>
+<body>
+<div class="z-content auth-page">
+<div class="auth-split">
+
+  <!-- BRAND PANEL -->
+  <div class="auth-brand">
+    <div>
+      <div class="auth-brand-logo">
+        <svg class="logo-icon" viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="21" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 2" opacity="0.4"/>
+          <circle cx="24" cy="24" r="15" stroke="currentColor" stroke-width="1.5" opacity="0.7"/>
+          <line x1="24" y1="9"  x2="24" y2="14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <line x1="24" y1="34" x2="24" y2="39" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <line x1="9"  y1="24" x2="14" y2="24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <line x1="34" y1="24" x2="39" y2="24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <polygon points="24,17 30,24 24,31 18,24" fill="currentColor" opacity="0.9"/>
+          <line x1="24" y1="24" x2="36" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+        </svg>
+        <div class="logo-text">Zenthra</div>
+      </div>
+      <h2>Stop drowning in<br><span>vulnerability noise.</span></h2>
+      <p>Upload any CVE feed or scanner report. Zenthra rescores every finding by actual business risk and generates a same-day remediation brief.</p>
+      <ul class="auth-features">
+        <li>Context-aware risk rescoring (not just CVSS)</li>
+        <li>KEV + exploit intelligence integration</li>
+        <li>AI-powered remediation briefs</li>
+        <li>Compliance mapping: PCI-DSS, SOC2, ISO27001</li>
+        <li>Interactive AI chatbot analyst</li>
+        <li>Cyber, Dracula &amp; Light themes</li>
+      </ul>
+    </div>
+    <div class="auth-scan-visual">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style="color:var(--ac)">
+        <circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.2"/>
+        <circle cx="7" cy="7" r="3" stroke="currentColor" stroke-width="1.2"/>
+        <circle cx="7" cy="7" r="1" fill="currentColor"/>
+      </svg>
+      Agilisium · Vulnerability Triage Intelligence · v5.0
+    </div>
+  </div>
+
+  <!-- FORM PANEL -->
+  <div class="auth-form-panel">
+
+    <!-- Theme switcher -->
+    <div style="display:flex;justify-content:flex-end;margin-bottom:22px;">
+      <div id="theme-switcher-auth" class="theme-switcher"></div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="auth-tab-row">
+      <button class="auth-tab on" id="tab-login"  onclick="showTab('login')">Sign in</button>
+      <button class="auth-tab"    id="tab-signup" onclick="showTab('signup')">Create account</button>
+    </div>
+
+    <!-- ── LOGIN ── -->
+    <div id="form-login">
+      <h2 class="auth-form-title">Welcome back</h2>
+      <p class="auth-form-sub">Sign in to your Zenthra account</p>
+
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" id="login-email" type="email" placeholder="you@company.com"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="input-wrap">
+          <input class="form-input" id="login-pwd" type="password" placeholder="••••••••"/>
+          <button class="pwd-toggle" type="button" onclick="togglePwd('login-pwd',this)">👁</button>
+        </div>
+      </div>
+
+      <div id="login-err" style="display:none;color:var(--cr);font-size:12px;margin-bottom:12px;padding:9px 12px;background:rgba(255,63,63,.08);border-radius:7px;border:1px solid rgba(255,63,63,.25);"></div>
+
+      <button class="btn-primary" id="login-btn" style="width:100%" onclick="doLogin()">Sign in →</button>
+
+      <div class="auth-footer">No account? <a onclick="showTab('signup')">Create one free</a></div>
+    </div>
+
+    <!-- ── SIGNUP ── -->
+    <div id="form-signup" style="display:none">
+      <h2 class="auth-form-title">Create account</h2>
+      <p class="auth-form-sub">Start triaging vulnerabilities intelligently</p>
+
+      <div class="form-group">
+        <label class="form-label">Full name</label>
+        <input class="form-input" id="su-name" type="text" placeholder="Alex Chen"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" id="su-email" type="email" placeholder="you@company.com"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="input-wrap">
+          <input class="form-input" id="su-pwd" type="password" placeholder="At least 6 characters" oninput="checkStrength(this.value)"/>
+          <button class="pwd-toggle" type="button" onclick="togglePwd('su-pwd',this)">👁</button>
+        </div>
+        <div style="margin-top:6px;">
+          <div style="height:3px;background:var(--s3);border-radius:3px;overflow:hidden;"><div id="pwd-bar" style="height:100%;width:0%;border-radius:3px;transition:all .3s;"></div></div>
+          <div id="pwd-lbl" style="font-size:10px;margin-top:4px;"></div>
+        </div>
+      </div>
+
+      <div id="signup-err" style="display:none;color:var(--cr);font-size:12px;margin-bottom:12px;padding:9px 12px;background:rgba(255,63,63,.08);border-radius:7px;border:1px solid rgba(255,63,63,.25);"></div>
+
+      <button class="btn-primary" id="signup-btn" style="width:100%" onclick="doSignup()">Create account →</button>
+
+      <div class="auth-footer">Already have an account? <a onclick="showTab('login')">Sign in</a></div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/theme.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  Auth.redirectIfLoggedIn();
+  ThemeManager.renderSwitcher(document.getElementById('theme-switcher-auth'));
+});
+
+function showTab(tab) {
+  document.getElementById('form-login').style.display  = (tab === 'login')  ? 'block' : 'none';
+  document.getElementById('form-signup').style.display = (tab === 'signup') ? 'block' : 'none';
+  document.getElementById('tab-login').classList.toggle('on',  tab === 'login');
+  document.getElementById('tab-signup').classList.toggle('on', tab === 'signup');
+  document.getElementById('login-err').style.display  = 'none';
+  document.getElementById('signup-err').style.display = 'none';
+}
+
+function showErr(id, msg) {
+  var el = document.getElementById(id);
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function togglePwd(id, btn) {
+  var el = document.getElementById(id);
+  el.type = el.type === 'password' ? 'text' : 'password';
+  btn.textContent = el.type === 'password' ? '👁' : '🙈';
+}
+
+function checkStrength(pwd) {
+  var score = 0;
+  if (pwd.length >= 6)            score++;
+  if (pwd.length >= 10)           score++;
+  if (/[A-Z]/.test(pwd))         score++;
+  if (/[0-9]/.test(pwd))         score++;
+  if (/[^a-zA-Z0-9]/.test(pwd)) score++;
+  var levels = [
+    {w:'20%', c:'var(--cr)', t:'Very weak'},
+    {w:'40%', c:'var(--hi)', t:'Weak'},
+    {w:'60%', c:'var(--me)', t:'Fair'},
+    {w:'80%', c:'var(--lo)', t:'Strong'},
+    {w:'100%',c:'var(--lo)', t:'Very strong'}
+  ];
+  var lvl = levels[Math.max(0, score - 1)];
+  var bar = document.getElementById('pwd-bar');
+  var lbl = document.getElementById('pwd-lbl');
+  if (bar) { bar.style.width = pwd.length ? lvl.w : '0%'; bar.style.background = lvl.c; }
+  if (lbl) { lbl.textContent = pwd.length ? lvl.t : ''; lbl.style.color = lvl.c; }
+}
+
+function doLogin() {
+  document.getElementById('login-err').style.display = 'none';
+  var email = document.getElementById('login-email').value.trim();
+  var pwd   = document.getElementById('login-pwd').value;
+  var btn   = document.getElementById('login-btn');
+
+  if (!email || !pwd) {
+    showErr('login-err', 'Please enter your email and password.');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Signing in…';
+
+  Auth.login(email, pwd).then(function() {
+    window.location.href = 'pages/dashboard.html';
+  }).catch(function(err) {
+    showErr('login-err', err.message);
+    btn.disabled = false;
+    btn.textContent = 'Sign in →';
+  });
+}
+
+function doSignup() {
+  document.getElementById('signup-err').style.display = 'none';
+  var name  = document.getElementById('su-name').value.trim();
+  var email = document.getElementById('su-email').value.trim();
+  var pwd   = document.getElementById('su-pwd').value;
+  var btn   = document.getElementById('signup-btn');
+
+  if (!name || !email || !pwd) {
+    showErr('signup-err', 'Please fill in all fields.');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Creating account…';
+
+  Auth.register(name, email, pwd).then(function() {
+    return Auth.login(email, pwd);
+  }).then(function() {
+    window.location.href = 'pages/dashboard.html';
+  }).catch(function(err) {
+    showErr('signup-err', err.message);
+    btn.disabled = false;
+    btn.textContent = 'Create account →';
+  });
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key !== 'Enter') return;
+  var loginShown = document.getElementById('form-login').style.display !== 'none';
+  if (loginShown) doLogin(); else doSignup();
+});
+</script>
+</body>
+</html>

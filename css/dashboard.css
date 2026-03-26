@@ -1,0 +1,242 @@
+/* ═══════════════════════════════════
+   ZENTHRA — DASHBOARD STYLES
+═══════════════════════════════════ */
+
+/* ── LAYOUT ── */
+.dashboard-wrap { padding: 28px 32px; }
+.stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px,1fr)); gap: 13px; margin-bottom: 28px; }
+.stat-card {
+  background: var(--card-bg); border: 1px solid var(--bd); border-radius: 12px;
+  padding: 17px 19px; position: relative; overflow: hidden;
+}
+.stat-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background: var(--c, var(--ac)); }
+.stat-card .sc-label { font-size:10px; color:var(--mu); text-transform:uppercase; letter-spacing:.08em; margin-bottom:7px; }
+.stat-card .sc-val { font-family:'Syne',sans-serif; font-size:28px; font-weight:800; color:var(--c, var(--tx)); line-height:1; margin-bottom:4px; }
+.stat-card .sc-sub { font-size:11px; color:var(--mu); }
+
+/* ── NAV TABS ── */
+.nav-tabs { display:flex; gap:0; border-bottom:1px solid var(--bd); margin-bottom:24px; flex-wrap:wrap; }
+.ntab {
+  font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--mu);
+  padding:11px 18px; border:none; background:transparent; cursor:pointer;
+  border-bottom:2px solid transparent; margin-bottom:-1px; transition:all .15s;
+}
+.ntab:hover { color:var(--tx); }
+.ntab.on { color:var(--ac); border-bottom-color:var(--ac); }
+
+/* ── VIEW PANELS ── */
+.view { display:none; }
+.view.on { display:block; }
+.grid2 { display:grid; grid-template-columns:1fr 355px; gap:20px; }
+@media(max-width:1050px){ .grid2{grid-template-columns:1fr;} }
+.right-col { display:flex; flex-direction:column; gap:18px; }
+
+/* ── FILTER ROW ── */
+.filter-row {
+  display:flex; gap:7px; padding:12px 18px; border-bottom:1px solid var(--bd);
+  background:rgba(0,0,0,.12); flex-wrap:wrap; align-items:center;
+}
+[data-theme="light"] .filter-row { background:rgba(0,0,0,.03); }
+.fb {
+  font-family:'IBM Plex Mono',monospace; font-size:11px; padding:4px 11px;
+  border-radius:6px; border:1px solid var(--bd); background:transparent;
+  color:var(--mu); cursor:pointer; transition:all .15s;
+}
+.fb:hover { color:var(--tx); border-color:var(--bd2); }
+.fb.on { background:rgba(var(--ac-rgb),.1); color:var(--ac); border-color:rgba(var(--ac-rgb),.3); }
+.fb.cr { color:var(--cr); border-color:rgba(255,63,63,.3); background:rgba(255,63,63,.05); }
+.fb.hi { color:var(--hi); border-color:rgba(255,140,0,.3); background:rgba(255,140,0,.05); }
+.fb.me { color:var(--me); border-color:rgba(245,197,24,.3); background:rgba(245,197,24,.05); }
+.fb.lo { color:var(--lo); border-color:rgba(34,211,161,.3); background:rgba(34,211,161,.05); }
+.search-input {
+  margin-left:auto; background:var(--input-bg); border:1px solid var(--bd);
+  border-radius:6px; padding:4px 12px; font-family:'IBM Plex Mono',monospace;
+  font-size:11px; color:var(--tx); outline:none; width:190px;
+  transition:border-color .2s;
+}
+.search-input:focus { border-color:var(--ac); }
+.search-input::placeholder { color:var(--mu); }
+
+/* ── VULN LIST ── */
+.vuln-list { list-style:none; max-height:510px; overflow-y:auto; }
+.vi {
+  padding:13px 18px; border-bottom:1px solid var(--bd);
+  display:grid; grid-template-columns:58px 1fr auto 52px;
+  align-items:start; gap:12px; cursor:pointer; transition:background .15s;
+}
+.vi:last-child { border:none; }
+.vi:hover { background:rgba(var(--ac-rgb),.025); }
+.vi.sel { background:rgba(var(--ac-rgb),.04); border-left:2px solid var(--ac); padding-left:16px; }
+.vm h4 { font-size:12px; font-weight:500; color:var(--tx); margin-bottom:3px; }
+.vmeta { display:flex; gap:9px; flex-wrap:wrap; }
+.vtag { font-size:11px; color:var(--mu); }
+.vtag.kev { color:var(--cr); }
+.vtag.poc { color:var(--hi); }
+.risk-score { text-align:right; }
+.rs-val { font-family:'Syne',sans-serif; font-size:18px; font-weight:800; line-height:1; }
+.rs-lbl { font-size:9px; color:var(--mu); margin-top:1px; }
+
+/* ── DETAIL PANEL ── */
+#detail-panel { display:none; margin-top:20px; }
+.dtabs { display:flex; border-bottom:1px solid var(--bd); }
+.dtab {
+  font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--mu);
+  padding:10px 17px; border:none; background:transparent; cursor:pointer;
+  border-bottom:2px solid transparent; margin-bottom:-1px; transition:all .15s;
+}
+.dtab:hover { color:var(--tx); }
+.dtab.on { color:var(--ac); border-bottom-color:var(--ac); }
+.dsec { display:none; padding:20px; }
+.dsec.on { display:block; }
+.meta-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:11px; margin-bottom:16px; }
+.mc { background:var(--s2); border:1px solid var(--bd); border-radius:8px; padding:13px; }
+.mc-lbl { font-size:10px; color:var(--mu); text-transform:uppercase; letter-spacing:.07em; margin-bottom:5px; }
+.mc-val { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; line-height:1; }
+.mc-vals { font-size:13px; font-weight:600; margin-top:3px; }
+.desc-box { font-size:12px; color:var(--tx); line-height:1.75; background:var(--s2); border:1px solid var(--bd); border-radius:8px; padding:15px; }
+.exrow { display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--bd); font-size:12px; }
+.exrow:last-child { border:none; }
+.exlbl { color:var(--mu); }
+.exval.d { color:var(--cr); } .exval.w { color:var(--hi); } .exval.s { color:var(--lo); } .exval.n { color:var(--tx); }
+.fix-item { display:flex; gap:10px; padding:10px 13px; background:var(--s2); border-radius:8px; margin-bottom:8px; border:1px solid var(--bd); font-size:12px; line-height:1.55; }
+.fix-num { font-size:10px; font-weight:700; color:var(--ac); background:rgba(var(--ac-rgb),.1); border-radius:4px; padding:2px 7px; flex-shrink:0; align-self:flex-start; margin-top:1px; }
+
+/* ── AI BOX ── */
+.ai-box {
+  background:linear-gradient(135deg,rgba(var(--ac2-rgb,124,58,237),.08),rgba(var(--ac-rgb),.06));
+  border:1px solid rgba(var(--ac2-rgb,124,58,237),.25);
+  border-radius:10px; padding:14px 16px; font-size:12px; line-height:1.72;
+  margin-bottom:14px; position:relative;
+}
+.ai-box::before {
+  content:'⬡ AI'; position:absolute; top:10px; right:12px;
+  font-size:10px; color:var(--ac2); font-weight:600; letter-spacing:.04em;
+}
+
+/* ── BRIEF ── */
+.brief-item { display:flex; gap:10px; padding:10px 13px; background:var(--s2); border-radius:8px; margin-bottom:8px; border:1px solid var(--bd); }
+.brief-num { font-size:10px; font-weight:700; color:var(--ac); background:rgba(var(--ac-rgb),.1); border-radius:4px; padding:2px 7px; flex-shrink:0; }
+.brief-txt { font-size:12px; color:var(--tx); line-height:1.5; }
+.brief-sub { font-size:11px; color:var(--mu); display:block; margin-top:2px; }
+
+/* ── EXPLOIT SUMMARY ── */
+.exploit-row { display:flex; align-items:center; justify-content:space-between; padding:9px 18px; border-bottom:1px solid var(--bd); font-size:12px; }
+.exploit-row:last-child { border:none; }
+
+/* ── HEATMAP ── */
+.heatmap-grid { display:grid; grid-template-columns:72px repeat(4,1fr); gap:5px; padding:18px 20px 10px; }
+.hm-label { display:flex; align-items:center; font-size:10px; color:var(--mu); }
+.hm-label.col { justify-content:center; padding-bottom:5px; }
+.hm-label.row { justify-content:flex-end; padding-right:8px; }
+.hm-cell { height:42px; background:rgba(var(--ac-rgb),.03); border-radius:6px; border:1px solid var(--bd); display:flex; align-items:center; justify-content:center; }
+.hm-dot { border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:#000; transition:transform .15s; cursor:default; }
+.hm-dot:hover { transform:scale(1.15); }
+
+/* ── TREND BARS ── */
+.trow { display:flex; align-items:center; gap:10px; margin-bottom:8px; font-size:12px; }
+.tlbl { width:70px; color:var(--mu); flex-shrink:0; font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ttrack { flex:1; height:6px; background:var(--s2); border-radius:3px; overflow:hidden; }
+.tfill { height:100%; border-radius:3px; transition:width 1s ease; }
+.tcnt { width:28px; text-align:right; font-weight:500; font-size:12px; }
+
+/* ── COMPLIANCE ── */
+.comp-row { display:flex; align-items:center; justify-content:space-between; padding:12px 20px; border-bottom:1px solid var(--bd); font-size:12px; }
+.comp-row:last-child { border:none; }
+.comp-badge { font-size:10px; padding:3px 10px; border-radius:4px; font-weight:600; }
+.comp-fail { background:rgba(255,63,63,.12); color:var(--cr); }
+.comp-pass { background:rgba(34,211,161,.1); color:var(--lo); }
+
+/* ── NL BAR ── */
+.nl-bar { display:flex; background:var(--s1); border:1px solid var(--bd); border-radius:10px; overflow:hidden; margin-bottom:24px; }
+.nl-bar input { flex:1; background:transparent; border:none; outline:none; padding:12px 16px; font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--tx); }
+.nl-bar input::placeholder { color:var(--mu); }
+.nl-bar button { background:var(--s2); border:none; border-left:1px solid var(--bd); padding:12px 16px; color:var(--ac); font-family:'IBM Plex Mono',monospace; font-size:11px; cursor:pointer; white-space:nowrap; transition:background .15s; }
+.nl-bar button:hover { background:var(--s3); }
+
+/* ── CHART WRAP ── */
+.chart-wrap { padding:15px 18px 18px; }
+.chart-wrap canvas { max-height:200px; }
+
+/* ══════════════════════════════════════════════
+   MINIMALIST POLISH — v5.1
+   Cleaner spacing, refined visual hierarchy.
+   No features removed, everything still present.
+══════════════════════════════════════════════ */
+
+/* Slightly tighter nav tabs */
+.ntab {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace) !important;
+  font-size: 11px !important;
+  letter-spacing: .04em;
+  padding: 8px 16px !important;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  transition: color .15s, border-color .15s !important;
+}
+.ntab.on { border-bottom-color: var(--ac); color: var(--ac); }
+.ntab:hover { color: var(--tx); }
+
+/* Stat cards — cleaner, sharper */
+.stat-card {
+  border-radius: 10px !important;
+  border: 1px solid var(--bd) !important;
+  padding: 16px 18px !important;
+  position: relative; overflow: hidden;
+  transition: border-color .2s, box-shadow .2s;
+}
+.stat-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: var(--ac); opacity: .7;
+}
+.stat-card:hover {
+  border-color: var(--bd2) !important;
+  box-shadow: var(--glow-ac, none);
+}
+.stat-val {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif) !important;
+  font-size: 28px !important;
+  font-weight: 800 !important;
+  letter-spacing: -1px;
+  line-height: 1;
+}
+.stat-lbl {
+  font-size: 10px !important;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin-top: 5px;
+}
+
+/* Panel — cleaner border */
+.panel {
+  border: 1px solid var(--bd) !important;
+  border-radius: 12px !important;
+  transition: border-color .2s;
+}
+.panel:hover { border-color: var(--bd2) !important; }
+
+/* Vuln list items — cleaner rows */
+.vi {
+  border-radius: 8px !important;
+  padding: 10px 13px !important;
+  transition: background .12s !important;
+}
+
+/* Filter buttons — minimal pill style */
+.fb {
+  font-family: var(--font-mono, monospace) !important;
+  font-size: 10px !important;
+  padding: 4px 11px !important;
+  border-radius: 999px !important;
+  letter-spacing: .04em;
+}
+
+/* Nav tabs row — remove bottom gap */
+.nav-tabs {
+  gap: 0 !important;
+  border-bottom: 1px solid var(--bd);
+  padding: 0 !important;
+  background: var(--s1);
+}
+
+/* Header — slightly more compact */
+.site-header { padding: 10px 28px !important; }
